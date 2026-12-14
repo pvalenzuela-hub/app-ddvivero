@@ -127,8 +127,9 @@ Partial Class Precios
         '
         'Semilla
         '
-        Me.Semilla.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill
+        Me.Semilla.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.AllCells
         Me.Semilla.HeaderText = "Semilla"
+        Me.Semilla.MinimumWidth = 120
         Me.Semilla.Name = "Semilla"
         Me.Semilla.ReadOnly = True
         '

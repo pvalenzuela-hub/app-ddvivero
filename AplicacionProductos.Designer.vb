@@ -43,15 +43,8 @@ Partial Class AplicacionProductos
         Me.grpObs = New System.Windows.Forms.GroupBox()
         Me.txtObservaciones = New System.Windows.Forms.TextBox()
         Me.grpMezcla = New System.Windows.Forms.GroupBox()
-        Me.pnlResultado = New System.Windows.Forms.Panel()
-        Me.lblUtilizado = New System.Windows.Forms.Label()
-        Me.lblUtilizadoTit = New System.Windows.Forms.Label()
         Me.lblSobrante = New System.Windows.Forms.Label()
         Me.lblSobranteTit = New System.Windows.Forms.Label()
-        Me.lblEquiv = New System.Windows.Forms.Label()
-        Me.lblEquivTit = New System.Windows.Forms.Label()
-        Me.lblTotal = New System.Windows.Forms.Label()
-        Me.lblTotalTit = New System.Windows.Forms.Label()
         Me.chkTodaMezcla = New System.Windows.Forms.CheckBox()
         Me.txtLitrosUtilizados = New System.Windows.Forms.TextBox()
         Me.lblLitrosUtilizados = New System.Windows.Forms.Label()
@@ -67,6 +60,14 @@ Partial Class AplicacionProductos
         Me.lblForma = New System.Windows.Forms.Label()
         Me.cmbProducto = New System.Windows.Forms.ComboBox()
         Me.lblProducto = New System.Windows.Forms.Label()
+        Me.btnAgregarProducto = New System.Windows.Forms.Button()
+        Me.gridProductos = New System.Windows.Forms.DataGridView()
+        Me.pProducto = New System.Windows.Forms.DataGridViewTextBoxColumn()
+        Me.pTipo = New System.Windows.Forms.DataGridViewTextBoxColumn()
+        Me.pDosis = New System.Windows.Forms.DataGridViewTextBoxColumn()
+        Me.pTotal = New System.Windows.Forms.DataGridViewTextBoxColumn()
+        Me.pUtilizado = New System.Windows.Forms.DataGridViewTextBoxColumn()
+        Me.pQuitar = New System.Windows.Forms.DataGridViewButtonColumn()
         Me.grpLotes = New System.Windows.Forms.GroupBox()
         Me.gridLotes = New System.Windows.Forms.DataGridView()
         Me.colSel = New System.Windows.Forms.DataGridViewCheckBoxColumn()
@@ -129,7 +130,7 @@ Partial Class AplicacionProductos
         Me.grpResumen.SuspendLayout()
         Me.grpObs.SuspendLayout()
         Me.grpMezcla.SuspendLayout()
-        Me.pnlResultado.SuspendLayout()
+        CType(Me.gridProductos, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.grpLotes.SuspendLayout()
         CType(Me.gridLotes, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.grpDatos.SuspendLayout()
@@ -215,7 +216,7 @@ Partial Class AplicacionProductos
         Me.lblNota.Name = "lblNota"
         Me.lblNota.Size = New System.Drawing.Size(270, 40)
         Me.lblNota.TabIndex = 13
-        Me.lblNota.Text = "Se creará un único registro asociado a todos los lotes seleccionados."
+        Me.lblNota.Text = "Se creará un único registro con todos los productos de la mezcla, asociado a todos los lotes seleccionados."
         '
         'lblResLitros
         '
@@ -254,13 +255,14 @@ Partial Class AplicacionProductos
         Me.lblResTotalTit.Name = "lblResTotalTit"
         Me.lblResTotalTit.Size = New System.Drawing.Size(124, 20)
         Me.lblResTotalTit.TabIndex = 9
-        Me.lblResTotalTit.Text = "Total de producto"
+        Me.lblResTotalTit.Text = "N° de productos"
         Me.lblResTotalTit.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
         '
         'lblResProducto
         '
         Me.lblResProducto.AutoEllipsis = True
         Me.lblResProducto.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Bold)
+        Me.lblResProducto.AutoEllipsis = True
         Me.lblResProducto.Location = New System.Drawing.Point(90, 180)
         Me.lblResProducto.Name = "lblResProducto"
         Me.lblResProducto.Size = New System.Drawing.Size(194, 20)
@@ -275,7 +277,7 @@ Partial Class AplicacionProductos
         Me.lblResProductoTit.Name = "lblResProductoTit"
         Me.lblResProductoTit.Size = New System.Drawing.Size(74, 20)
         Me.lblResProductoTit.TabIndex = 7
-        Me.lblResProductoTit.Text = "Producto"
+        Me.lblResProductoTit.Text = "Productos"
         Me.lblResProductoTit.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
         '
         'lblPlantas
@@ -340,9 +342,9 @@ Partial Class AplicacionProductos
         'grpObs
         '
         Me.grpObs.Controls.Add(Me.txtObservaciones)
-        Me.grpObs.Location = New System.Drawing.Point(8, 562)
+        Me.grpObs.Location = New System.Drawing.Point(8, 602)
         Me.grpObs.Name = "grpObs"
-        Me.grpObs.Size = New System.Drawing.Size(990, 102)
+        Me.grpObs.Size = New System.Drawing.Size(990, 62)
         Me.grpObs.TabIndex = 3
         Me.grpObs.TabStop = False
         Me.grpObs.Text = "4. Observaciones"
@@ -354,260 +356,274 @@ Partial Class AplicacionProductos
         Me.txtObservaciones.Multiline = True
         Me.txtObservaciones.Name = "txtObservaciones"
         Me.txtObservaciones.ScrollBars = System.Windows.Forms.ScrollBars.Vertical
-        Me.txtObservaciones.Size = New System.Drawing.Size(966, 70)
+        Me.txtObservaciones.Size = New System.Drawing.Size(966, 32)
         Me.txtObservaciones.TabIndex = 0
         '
         'grpMezcla
         '
-        Me.grpMezcla.Controls.Add(Me.pnlResultado)
-        Me.grpMezcla.Controls.Add(Me.chkTodaMezcla)
-        Me.grpMezcla.Controls.Add(Me.txtLitrosUtilizados)
-        Me.grpMezcla.Controls.Add(Me.lblLitrosUtilizados)
-        Me.grpMezcla.Controls.Add(Me.txtSuperficie)
-        Me.grpMezcla.Controls.Add(Me.lblSuperficie)
+        Me.grpMezcla.Controls.Add(Me.gridProductos)
+        Me.grpMezcla.Controls.Add(Me.btnAgregarProducto)
         Me.grpMezcla.Controls.Add(Me.txtDosis)
         Me.grpMezcla.Controls.Add(Me.lblDosis)
-        Me.grpMezcla.Controls.Add(Me.txtLitrosPreparados)
-        Me.grpMezcla.Controls.Add(Me.lblLitrosPreparados)
         Me.grpMezcla.Controls.Add(Me.cmbUnidad)
         Me.grpMezcla.Controls.Add(Me.lblUnidad)
         Me.grpMezcla.Controls.Add(Me.cmbForma)
         Me.grpMezcla.Controls.Add(Me.lblForma)
+        Me.grpMezcla.Controls.Add(Me.cmbTipo)
+        Me.grpMezcla.Controls.Add(Me.lblTipo)
         Me.grpMezcla.Controls.Add(Me.cmbProducto)
         Me.grpMezcla.Controls.Add(Me.lblProducto)
-        Me.grpMezcla.Location = New System.Drawing.Point(8, 386)
+        Me.grpMezcla.Controls.Add(Me.lblSobrante)
+        Me.grpMezcla.Controls.Add(Me.lblSobranteTit)
+        Me.grpMezcla.Controls.Add(Me.txtSuperficie)
+        Me.grpMezcla.Controls.Add(Me.lblSuperficie)
+        Me.grpMezcla.Controls.Add(Me.chkTodaMezcla)
+        Me.grpMezcla.Controls.Add(Me.txtLitrosUtilizados)
+        Me.grpMezcla.Controls.Add(Me.lblLitrosUtilizados)
+        Me.grpMezcla.Controls.Add(Me.txtLitrosPreparados)
+        Me.grpMezcla.Controls.Add(Me.lblLitrosPreparados)
+        Me.grpMezcla.Location = New System.Drawing.Point(8, 336)
         Me.grpMezcla.Name = "grpMezcla"
-        Me.grpMezcla.Size = New System.Drawing.Size(990, 172)
+        Me.grpMezcla.Size = New System.Drawing.Size(990, 262)
         Me.grpMezcla.TabIndex = 2
         Me.grpMezcla.TabStop = False
-        Me.grpMezcla.Text = "3. Producto y preparación de mezcla"
-        '
-        'pnlResultado
-        '
-        Me.pnlResultado.BackColor = System.Drawing.Color.FromArgb(CType(CType(239, Byte), Integer), CType(CType(246, Byte), Integer), CType(CType(232, Byte), Integer))
-        Me.pnlResultado.Controls.Add(Me.lblUtilizado)
-        Me.pnlResultado.Controls.Add(Me.lblUtilizadoTit)
-        Me.pnlResultado.Controls.Add(Me.lblSobrante)
-        Me.pnlResultado.Controls.Add(Me.lblSobranteTit)
-        Me.pnlResultado.Controls.Add(Me.lblEquiv)
-        Me.pnlResultado.Controls.Add(Me.lblEquivTit)
-        Me.pnlResultado.Controls.Add(Me.lblTotal)
-        Me.pnlResultado.Controls.Add(Me.lblTotalTit)
-        Me.pnlResultado.Location = New System.Drawing.Point(12, 116)
-        Me.pnlResultado.Name = "pnlResultado"
-        Me.pnlResultado.Size = New System.Drawing.Size(966, 48)
-        Me.pnlResultado.TabIndex = 15
-        '
-        'lblUtilizado
-        '
-        Me.lblUtilizado.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Bold)
-        Me.lblUtilizado.ForeColor = System.Drawing.Color.FromArgb(CType(CType(34, Byte), Integer), CType(CType(100, Byte), Integer), CType(CType(68, Byte), Integer))
-        Me.lblUtilizado.Location = New System.Drawing.Point(726, 20)
-        Me.lblUtilizado.Name = "lblUtilizado"
-        Me.lblUtilizado.Size = New System.Drawing.Size(230, 24)
-        Me.lblUtilizado.TabIndex = 7
-        Me.lblUtilizado.Text = "—"
-        '
-        'lblUtilizadoTit
-        '
-        Me.lblUtilizadoTit.Font = New System.Drawing.Font("Segoe UI", 7.5!)
-        Me.lblUtilizadoTit.ForeColor = System.Drawing.Color.DimGray
-        Me.lblUtilizadoTit.Location = New System.Drawing.Point(726, 4)
-        Me.lblUtilizadoTit.Name = "lblUtilizadoTit"
-        Me.lblUtilizadoTit.Size = New System.Drawing.Size(230, 16)
-        Me.lblUtilizadoTit.TabIndex = 6
-        Me.lblUtilizadoTit.Text = "PRODUCTO UTILIZADO ESTIMADO"
-        '
-        'lblSobrante
-        '
-        Me.lblSobrante.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Bold)
-        Me.lblSobrante.ForeColor = System.Drawing.Color.FromArgb(CType(CType(34, Byte), Integer), CType(CType(100, Byte), Integer), CType(CType(68, Byte), Integer))
-        Me.lblSobrante.Location = New System.Drawing.Point(486, 20)
-        Me.lblSobrante.Name = "lblSobrante"
-        Me.lblSobrante.Size = New System.Drawing.Size(230, 24)
-        Me.lblSobrante.TabIndex = 5
-        Me.lblSobrante.Text = "—"
-        '
-        'lblSobranteTit
-        '
-        Me.lblSobranteTit.Font = New System.Drawing.Font("Segoe UI", 7.5!)
-        Me.lblSobranteTit.ForeColor = System.Drawing.Color.DimGray
-        Me.lblSobranteTit.Location = New System.Drawing.Point(486, 4)
-        Me.lblSobranteTit.Name = "lblSobranteTit"
-        Me.lblSobranteTit.Size = New System.Drawing.Size(230, 16)
-        Me.lblSobranteTit.TabIndex = 4
-        Me.lblSobranteTit.Text = "LITROS SOBRANTES"
-        '
-        'lblEquiv
-        '
-        Me.lblEquiv.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Bold)
-        Me.lblEquiv.ForeColor = System.Drawing.Color.FromArgb(CType(CType(34, Byte), Integer), CType(CType(100, Byte), Integer), CType(CType(68, Byte), Integer))
-        Me.lblEquiv.Location = New System.Drawing.Point(246, 20)
-        Me.lblEquiv.Name = "lblEquiv"
-        Me.lblEquiv.Size = New System.Drawing.Size(230, 24)
-        Me.lblEquiv.TabIndex = 3
-        Me.lblEquiv.Text = "—"
-        '
-        'lblEquivTit
-        '
-        Me.lblEquivTit.Font = New System.Drawing.Font("Segoe UI", 7.5!)
-        Me.lblEquivTit.ForeColor = System.Drawing.Color.DimGray
-        Me.lblEquivTit.Location = New System.Drawing.Point(246, 4)
-        Me.lblEquivTit.Name = "lblEquivTit"
-        Me.lblEquivTit.Size = New System.Drawing.Size(230, 16)
-        Me.lblEquivTit.TabIndex = 2
-        Me.lblEquivTit.Text = "DOSIS EQUIVALENTE / AGUA"
-        '
-        'lblTotal
-        '
-        Me.lblTotal.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Bold)
-        Me.lblTotal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(34, Byte), Integer), CType(CType(100, Byte), Integer), CType(CType(68, Byte), Integer))
-        Me.lblTotal.Location = New System.Drawing.Point(6, 20)
-        Me.lblTotal.Name = "lblTotal"
-        Me.lblTotal.Size = New System.Drawing.Size(230, 24)
-        Me.lblTotal.TabIndex = 1
-        Me.lblTotal.Text = "—"
-        '
-        'lblTotalTit
-        '
-        Me.lblTotalTit.Font = New System.Drawing.Font("Segoe UI", 7.5!)
-        Me.lblTotalTit.ForeColor = System.Drawing.Color.DimGray
-        Me.lblTotalTit.Location = New System.Drawing.Point(6, 4)
-        Me.lblTotalTit.Name = "lblTotalTit"
-        Me.lblTotalTit.Size = New System.Drawing.Size(230, 16)
-        Me.lblTotalTit.TabIndex = 0
-        Me.lblTotalTit.Text = "PRODUCTO TOTAL A INCORPORAR"
-        '
-        'chkTodaMezcla
-        '
-        Me.chkTodaMezcla.AutoSize = True
-        Me.chkTodaMezcla.Location = New System.Drawing.Point(624, 86)
-        Me.chkTodaMezcla.Name = "chkTodaMezcla"
-        Me.chkTodaMezcla.Size = New System.Drawing.Size(162, 19)
-        Me.chkTodaMezcla.TabIndex = 14
-        Me.chkTodaMezcla.Text = "Se utilizó toda la mezcla"
-        Me.chkTodaMezcla.UseVisualStyleBackColor = True
-        '
-        'txtLitrosUtilizados
-        '
-        Me.txtLitrosUtilizados.Location = New System.Drawing.Point(464, 84)
-        Me.txtLitrosUtilizados.Name = "txtLitrosUtilizados"
-        Me.txtLitrosUtilizados.Size = New System.Drawing.Size(150, 23)
-        Me.txtLitrosUtilizados.TabIndex = 13
-        '
-        'lblLitrosUtilizados
-        '
-        Me.lblLitrosUtilizados.AutoSize = True
-        Me.lblLitrosUtilizados.Location = New System.Drawing.Point(464, 66)
-        Me.lblLitrosUtilizados.Name = "lblLitrosUtilizados"
-        Me.lblLitrosUtilizados.Size = New System.Drawing.Size(92, 15)
-        Me.lblLitrosUtilizados.TabIndex = 12
-        Me.lblLitrosUtilizados.Text = "Litros utilizados"
-        '
-        'txtSuperficie
-        '
-        Me.txtSuperficie.Location = New System.Drawing.Point(334, 84)
-        Me.txtSuperficie.Name = "txtSuperficie"
-        Me.txtSuperficie.Size = New System.Drawing.Size(120, 23)
-        Me.txtSuperficie.TabIndex = 11
-        Me.txtSuperficie.Visible = False
-        '
-        'lblSuperficie
-        '
-        Me.lblSuperficie.AutoSize = True
-        Me.lblSuperficie.Location = New System.Drawing.Point(334, 66)
-        Me.lblSuperficie.Name = "lblSuperficie"
-        Me.lblSuperficie.Size = New System.Drawing.Size(116, 15)
-        Me.lblSuperficie.TabIndex = 10
-        Me.lblSuperficie.Text = "Superficie tratada (m²)"
-        Me.lblSuperficie.Visible = False
-        '
-        'txtDosis
-        '
-        Me.txtDosis.Location = New System.Drawing.Point(174, 84)
-        Me.txtDosis.Name = "txtDosis"
-        Me.txtDosis.Size = New System.Drawing.Size(150, 23)
-        Me.txtDosis.TabIndex = 9
-        '
-        'lblDosis
-        '
-        Me.lblDosis.AutoSize = True
-        Me.lblDosis.Location = New System.Drawing.Point(174, 66)
-        Me.lblDosis.Name = "lblDosis"
-        Me.lblDosis.Size = New System.Drawing.Size(73, 15)
-        Me.lblDosis.TabIndex = 8
-        Me.lblDosis.Text = "Dosis (mL/L)"
-        '
-        'txtLitrosPreparados
-        '
-        Me.txtLitrosPreparados.Location = New System.Drawing.Point(12, 84)
-        Me.txtLitrosPreparados.Name = "txtLitrosPreparados"
-        Me.txtLitrosPreparados.Size = New System.Drawing.Size(152, 23)
-        Me.txtLitrosPreparados.TabIndex = 7
+        Me.grpMezcla.Text = "3. Preparación de la mezcla y productos"
         '
         'lblLitrosPreparados
         '
         Me.lblLitrosPreparados.AutoSize = True
-        Me.lblLitrosPreparados.Location = New System.Drawing.Point(12, 66)
+        Me.lblLitrosPreparados.Location = New System.Drawing.Point(12, 20)
         Me.lblLitrosPreparados.Name = "lblLitrosPreparados"
-        Me.lblLitrosPreparados.Size = New System.Drawing.Size(150, 15)
-        Me.lblLitrosPreparados.TabIndex = 6
+        Me.lblLitrosPreparados.TabIndex = 0
         Me.lblLitrosPreparados.Text = "Litros preparados (agua)"
         '
-        'cmbUnidad
+        'txtLitrosPreparados
         '
-        Me.cmbUnidad.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
-        Me.cmbUnidad.FormattingEnabled = True
-        Me.cmbUnidad.Location = New System.Drawing.Point(564, 38)
-        Me.cmbUnidad.Name = "cmbUnidad"
-        Me.cmbUnidad.Size = New System.Drawing.Size(110, 23)
-        Me.cmbUnidad.TabIndex = 5
+        Me.txtLitrosPreparados.Location = New System.Drawing.Point(12, 38)
+        Me.txtLitrosPreparados.Name = "txtLitrosPreparados"
+        Me.txtLitrosPreparados.Size = New System.Drawing.Size(140, 23)
+        Me.txtLitrosPreparados.TabIndex = 1
         '
-        'lblUnidad
+        'lblLitrosUtilizados
         '
-        Me.lblUnidad.AutoSize = True
-        Me.lblUnidad.Location = New System.Drawing.Point(564, 20)
-        Me.lblUnidad.Name = "lblUnidad"
-        Me.lblUnidad.Size = New System.Drawing.Size(115, 15)
-        Me.lblUnidad.TabIndex = 4
-        Me.lblUnidad.Text = "Unidad del producto"
+        Me.lblLitrosUtilizados.AutoSize = True
+        Me.lblLitrosUtilizados.Location = New System.Drawing.Point(162, 20)
+        Me.lblLitrosUtilizados.Name = "lblLitrosUtilizados"
+        Me.lblLitrosUtilizados.TabIndex = 2
+        Me.lblLitrosUtilizados.Text = "Litros utilizados"
         '
-        'cmbForma
+        'txtLitrosUtilizados
         '
-        Me.cmbForma.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
-        Me.cmbForma.FormattingEnabled = True
-        Me.cmbForma.Location = New System.Drawing.Point(354, 38)
-        Me.cmbForma.Name = "cmbForma"
-        Me.cmbForma.Size = New System.Drawing.Size(200, 23)
-        Me.cmbForma.TabIndex = 3
+        Me.txtLitrosUtilizados.Location = New System.Drawing.Point(162, 38)
+        Me.txtLitrosUtilizados.Name = "txtLitrosUtilizados"
+        Me.txtLitrosUtilizados.Size = New System.Drawing.Size(130, 23)
+        Me.txtLitrosUtilizados.TabIndex = 3
         '
-        'lblForma
+        'chkTodaMezcla
         '
-        Me.lblForma.AutoSize = True
-        Me.lblForma.Location = New System.Drawing.Point(354, 20)
-        Me.lblForma.Name = "lblForma"
-        Me.lblForma.Size = New System.Drawing.Size(96, 15)
-        Me.lblForma.TabIndex = 2
-        Me.lblForma.Text = "Forma de ingreso"
+        Me.chkTodaMezcla.AutoSize = True
+        Me.chkTodaMezcla.Location = New System.Drawing.Point(302, 40)
+        Me.chkTodaMezcla.Name = "chkTodaMezcla"
+        Me.chkTodaMezcla.Size = New System.Drawing.Size(162, 19)
+        Me.chkTodaMezcla.TabIndex = 4
+        Me.chkTodaMezcla.Text = "Se utilizó toda la mezcla"
+        Me.chkTodaMezcla.UseVisualStyleBackColor = True
+        '
+        'lblSuperficie
+        '
+        Me.lblSuperficie.AutoSize = True
+        Me.lblSuperficie.Location = New System.Drawing.Point(480, 20)
+        Me.lblSuperficie.Name = "lblSuperficie"
+        Me.lblSuperficie.TabIndex = 5
+        Me.lblSuperficie.Text = "Superficie tratada (m²)"
+        Me.lblSuperficie.Visible = False
+        '
+        'txtSuperficie
+        '
+        Me.txtSuperficie.Location = New System.Drawing.Point(480, 38)
+        Me.txtSuperficie.Name = "txtSuperficie"
+        Me.txtSuperficie.Size = New System.Drawing.Size(130, 23)
+        Me.txtSuperficie.TabIndex = 6
+        Me.txtSuperficie.Visible = False
+        '
+        'lblSobranteTit
+        '
+        Me.lblSobranteTit.AutoSize = True
+        Me.lblSobranteTit.ForeColor = System.Drawing.Color.DimGray
+        Me.lblSobranteTit.Location = New System.Drawing.Point(640, 20)
+        Me.lblSobranteTit.Name = "lblSobranteTit"
+        Me.lblSobranteTit.TabIndex = 7
+        Me.lblSobranteTit.Text = "Litros sobrantes"
+        '
+        'lblSobrante
+        '
+        Me.lblSobrante.Font = New System.Drawing.Font("Segoe UI", 11.0!, System.Drawing.FontStyle.Bold)
+        Me.lblSobrante.ForeColor = System.Drawing.Color.FromArgb(CType(CType(34, Byte), Integer), CType(CType(100, Byte), Integer), CType(CType(68, Byte), Integer))
+        Me.lblSobrante.Location = New System.Drawing.Point(640, 37)
+        Me.lblSobrante.Name = "lblSobrante"
+        Me.lblSobrante.Size = New System.Drawing.Size(200, 24)
+        Me.lblSobrante.TabIndex = 8
+        Me.lblSobrante.Text = "—"
+        '
+        'lblProducto
+        '
+        Me.lblProducto.AutoSize = True
+        Me.lblProducto.Location = New System.Drawing.Point(12, 66)
+        Me.lblProducto.Name = "lblProducto"
+        Me.lblProducto.TabIndex = 9
+        Me.lblProducto.Text = "Producto"
         '
         'cmbProducto
         '
         Me.cmbProducto.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend
         Me.cmbProducto.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems
         Me.cmbProducto.FormattingEnabled = True
-        Me.cmbProducto.Location = New System.Drawing.Point(12, 38)
+        Me.cmbProducto.Location = New System.Drawing.Point(12, 84)
         Me.cmbProducto.Name = "cmbProducto"
-        Me.cmbProducto.Size = New System.Drawing.Size(332, 23)
-        Me.cmbProducto.TabIndex = 1
+        Me.cmbProducto.Size = New System.Drawing.Size(270, 23)
+        Me.cmbProducto.TabIndex = 10
         '
-        'lblProducto
+        'lblTipo
         '
-        Me.lblProducto.AutoSize = True
-        Me.lblProducto.Location = New System.Drawing.Point(12, 20)
-        Me.lblProducto.Name = "lblProducto"
-        Me.lblProducto.Size = New System.Drawing.Size(115, 15)
-        Me.lblProducto.TabIndex = 0
-        Me.lblProducto.Text = "Nombre del producto"
+        Me.lblTipo.AutoSize = True
+        Me.lblTipo.Location = New System.Drawing.Point(292, 66)
+        Me.lblTipo.Name = "lblTipo"
+        Me.lblTipo.TabIndex = 11
+        Me.lblTipo.Text = "Tipo"
+        '
+        'cmbTipo
+        '
+        Me.cmbTipo.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cmbTipo.FormattingEnabled = True
+        Me.cmbTipo.Location = New System.Drawing.Point(292, 84)
+        Me.cmbTipo.Name = "cmbTipo"
+        Me.cmbTipo.Size = New System.Drawing.Size(150, 23)
+        Me.cmbTipo.TabIndex = 12
+        '
+        'lblForma
+        '
+        Me.lblForma.AutoSize = True
+        Me.lblForma.Location = New System.Drawing.Point(452, 66)
+        Me.lblForma.Name = "lblForma"
+        Me.lblForma.TabIndex = 13
+        Me.lblForma.Text = "Forma de ingreso"
+        '
+        'cmbForma
+        '
+        Me.cmbForma.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cmbForma.FormattingEnabled = True
+        Me.cmbForma.Location = New System.Drawing.Point(452, 84)
+        Me.cmbForma.Name = "cmbForma"
+        Me.cmbForma.Size = New System.Drawing.Size(190, 23)
+        Me.cmbForma.TabIndex = 14
+        '
+        'lblUnidad
+        '
+        Me.lblUnidad.AutoSize = True
+        Me.lblUnidad.Location = New System.Drawing.Point(652, 66)
+        Me.lblUnidad.Name = "lblUnidad"
+        Me.lblUnidad.TabIndex = 15
+        Me.lblUnidad.Text = "Unidad"
+        '
+        'cmbUnidad
+        '
+        Me.cmbUnidad.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cmbUnidad.FormattingEnabled = True
+        Me.cmbUnidad.Location = New System.Drawing.Point(652, 84)
+        Me.cmbUnidad.Name = "cmbUnidad"
+        Me.cmbUnidad.Size = New System.Drawing.Size(80, 23)
+        Me.cmbUnidad.TabIndex = 16
+        '
+        'lblDosis
+        '
+        Me.lblDosis.AutoSize = True
+        Me.lblDosis.Location = New System.Drawing.Point(742, 66)
+        Me.lblDosis.Name = "lblDosis"
+        Me.lblDosis.TabIndex = 17
+        Me.lblDosis.Text = "Dosis (mL/L)"
+        '
+        'txtDosis
+        '
+        Me.txtDosis.Location = New System.Drawing.Point(742, 84)
+        Me.txtDosis.Name = "txtDosis"
+        Me.txtDosis.Size = New System.Drawing.Size(100, 23)
+        Me.txtDosis.TabIndex = 18
+        '
+        'btnAgregarProducto
+        '
+        Me.btnAgregarProducto.BackColor = System.Drawing.Color.FromArgb(CType(CType(34, Byte), Integer), CType(CType(100, Byte), Integer), CType(CType(68, Byte), Integer))
+        Me.btnAgregarProducto.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnAgregarProducto.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Bold)
+        Me.btnAgregarProducto.ForeColor = System.Drawing.Color.White
+        Me.btnAgregarProducto.Location = New System.Drawing.Point(852, 82)
+        Me.btnAgregarProducto.Name = "btnAgregarProducto"
+        Me.btnAgregarProducto.Size = New System.Drawing.Size(126, 27)
+        Me.btnAgregarProducto.TabIndex = 19
+        Me.btnAgregarProducto.Text = "+ Agregar"
+        Me.btnAgregarProducto.UseVisualStyleBackColor = False
+        '
+        'gridProductos
+        '
+        Me.gridProductos.AllowUserToAddRows = False
+        Me.gridProductos.AllowUserToDeleteRows = False
+        Me.gridProductos.AllowUserToResizeRows = False
+        Me.gridProductos.BackgroundColor = System.Drawing.Color.White
+        Me.gridProductos.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
+        Me.gridProductos.Columns.AddRange(New System.Windows.Forms.DataGridViewColumn() {Me.pProducto, Me.pTipo, Me.pDosis, Me.pTotal, Me.pUtilizado, Me.pQuitar})
+        Me.gridProductos.Location = New System.Drawing.Point(12, 116)
+        Me.gridProductos.MultiSelect = False
+        Me.gridProductos.Name = "gridProductos"
+        Me.gridProductos.ReadOnly = True
+        Me.gridProductos.RowHeadersVisible = False
+        Me.gridProductos.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect
+        Me.gridProductos.Size = New System.Drawing.Size(966, 136)
+        Me.gridProductos.TabIndex = 20
+        '
+        'pProducto
+        '
+        Me.pProducto.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill
+        Me.pProducto.HeaderText = "Producto"
+        Me.pProducto.Name = "pProducto"
+        Me.pProducto.ReadOnly = True
+        '
+        'pTipo
+        '
+        Me.pTipo.HeaderText = "Tipo"
+        Me.pTipo.Name = "pTipo"
+        Me.pTipo.ReadOnly = True
+        Me.pTipo.Width = 120
+        '
+        'pDosis
+        '
+        Me.pDosis.HeaderText = "Dosis"
+        Me.pDosis.Name = "pDosis"
+        Me.pDosis.ReadOnly = True
+        Me.pDosis.Width = 170
+        '
+        'pTotal
+        '
+        Me.pTotal.DefaultCellStyle = New System.Windows.Forms.DataGridViewCellStyle() With {.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight}
+        Me.pTotal.HeaderText = "Total a incorporar"
+        Me.pTotal.Name = "pTotal"
+        Me.pTotal.ReadOnly = True
+        Me.pTotal.Width = 140
+        '
+        'pUtilizado
+        '
+        Me.pUtilizado.DefaultCellStyle = New System.Windows.Forms.DataGridViewCellStyle() With {.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight}
+        Me.pUtilizado.HeaderText = "Utilizado estimado"
+        Me.pUtilizado.Name = "pUtilizado"
+        Me.pUtilizado.ReadOnly = True
+        Me.pUtilizado.Width = 140
+        '
+        'pQuitar
+        '
+        Me.pQuitar.HeaderText = ""
+        Me.pQuitar.Name = "pQuitar"
+        Me.pQuitar.ReadOnly = True
+        Me.pQuitar.Text = "Quitar"
+        Me.pQuitar.UseColumnTextForButtonValue = True
+        Me.pQuitar.Width = 70
         '
         'grpLotes
         '
@@ -625,7 +641,7 @@ Partial Class AplicacionProductos
         Me.grpLotes.Controls.Add(Me.lblBuscar)
         Me.grpLotes.Location = New System.Drawing.Point(8, 82)
         Me.grpLotes.Name = "grpLotes"
-        Me.grpLotes.Size = New System.Drawing.Size(990, 300)
+        Me.grpLotes.Size = New System.Drawing.Size(990, 250)
         Me.grpLotes.TabIndex = 1
         Me.grpLotes.TabStop = False
         Me.grpLotes.Text = "2. Lotes que recibirán la aplicación"
@@ -643,7 +659,7 @@ Partial Class AplicacionProductos
         Me.gridLotes.Name = "gridLotes"
         Me.gridLotes.RowHeadersVisible = False
         Me.gridLotes.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect
-        Me.gridLotes.Size = New System.Drawing.Size(966, 192)
+        Me.gridLotes.Size = New System.Drawing.Size(966, 142)
         Me.gridLotes.TabIndex = 11
         '
         'colSel
@@ -811,8 +827,6 @@ Partial Class AplicacionProductos
         '
         Me.grpDatos.Controls.Add(Me.txtMotivo)
         Me.grpDatos.Controls.Add(Me.lblMotivo)
-        Me.grpDatos.Controls.Add(Me.cmbTipo)
-        Me.grpDatos.Controls.Add(Me.lblTipo)
         Me.grpDatos.Controls.Add(Me.cmbAplicador)
         Me.grpDatos.Controls.Add(Me.lblAplicador)
         Me.grpDatos.Controls.Add(Me.dtpHora)
@@ -828,38 +842,20 @@ Partial Class AplicacionProductos
         '
         'txtMotivo
         '
-        Me.txtMotivo.Location = New System.Drawing.Point(634, 38)
+        Me.txtMotivo.Location = New System.Drawing.Point(454, 38)
         Me.txtMotivo.MaxLength = 200
         Me.txtMotivo.Name = "txtMotivo"
-        Me.txtMotivo.Size = New System.Drawing.Size(344, 23)
+        Me.txtMotivo.Size = New System.Drawing.Size(524, 23)
         Me.txtMotivo.TabIndex = 9
         '
         'lblMotivo
         '
         Me.lblMotivo.AutoSize = True
-        Me.lblMotivo.Location = New System.Drawing.Point(634, 20)
+        Me.lblMotivo.Location = New System.Drawing.Point(454, 20)
         Me.lblMotivo.Name = "lblMotivo"
         Me.lblMotivo.Size = New System.Drawing.Size(238, 15)
         Me.lblMotivo.TabIndex = 8
         Me.lblMotivo.Text = "Motivo de aplicación (ej.: tratamiento preventivo)"
-        '
-        'cmbTipo
-        '
-        Me.cmbTipo.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
-        Me.cmbTipo.FormattingEnabled = True
-        Me.cmbTipo.Location = New System.Drawing.Point(454, 38)
-        Me.cmbTipo.Name = "cmbTipo"
-        Me.cmbTipo.Size = New System.Drawing.Size(170, 23)
-        Me.cmbTipo.TabIndex = 7
-        '
-        'lblTipo
-        '
-        Me.lblTipo.AutoSize = True
-        Me.lblTipo.Location = New System.Drawing.Point(454, 20)
-        Me.lblTipo.Name = "lblTipo"
-        Me.lblTipo.Size = New System.Drawing.Size(106, 15)
-        Me.lblTipo.TabIndex = 6
-        Me.lblTipo.Text = "Tipo de aplicación"
         '
         'cmbAplicador
         '
@@ -1162,7 +1158,7 @@ Partial Class AplicacionProductos
         Me.grpObs.PerformLayout()
         Me.grpMezcla.ResumeLayout(False)
         Me.grpMezcla.PerformLayout()
-        Me.pnlResultado.ResumeLayout(False)
+        CType(Me.gridProductos, System.ComponentModel.ISupportInitialize).EndInit()
         Me.grpLotes.ResumeLayout(False)
         Me.grpLotes.PerformLayout()
         CType(Me.gridLotes, System.ComponentModel.ISupportInitialize).EndInit()
@@ -1227,15 +1223,16 @@ Partial Class AplicacionProductos
     Friend WithEvents lblLitrosUtilizados As Label
     Friend WithEvents txtLitrosUtilizados As TextBox
     Friend WithEvents chkTodaMezcla As CheckBox
-    Friend WithEvents pnlResultado As Panel
-    Friend WithEvents lblTotalTit As Label
-    Friend WithEvents lblTotal As Label
-    Friend WithEvents lblEquivTit As Label
-    Friend WithEvents lblEquiv As Label
     Friend WithEvents lblSobranteTit As Label
     Friend WithEvents lblSobrante As Label
-    Friend WithEvents lblUtilizadoTit As Label
-    Friend WithEvents lblUtilizado As Label
+    Friend WithEvents btnAgregarProducto As Button
+    Friend WithEvents gridProductos As DataGridView
+    Friend WithEvents pProducto As DataGridViewTextBoxColumn
+    Friend WithEvents pTipo As DataGridViewTextBoxColumn
+    Friend WithEvents pDosis As DataGridViewTextBoxColumn
+    Friend WithEvents pTotal As DataGridViewTextBoxColumn
+    Friend WithEvents pUtilizado As DataGridViewTextBoxColumn
+    Friend WithEvents pQuitar As DataGridViewButtonColumn
     Friend WithEvents grpObs As GroupBox
     Friend WithEvents txtObservaciones As TextBox
     Friend WithEvents grpResumen As GroupBox

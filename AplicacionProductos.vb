@@ -3,8 +3,9 @@ Imports System.Globalization
 Imports System.Text.RegularExpressions
 Imports ClosedXML.Excel
 
-' Registro de una aplicación de producto sobre varios lotes a la vez.
-' Cada aplicación queda vinculada a todos los lotes seleccionados (APLICACION / APLICACION_LOTE).
+' Registro de una aplicación sobre varios lotes a la vez, con uno o más productos en la mezcla.
+' Cada aplicación queda vinculada a sus productos y a todos los lotes seleccionados
+' (APLICACION / APLICACION_PRODUCTO / APLICACION_LOTE).
 Public Class AplicacionProductos
 
     Private Class LoteAplicacion
@@ -234,7 +235,21 @@ Public Class AplicacionProductos
 
 #End Region
 
-#Region "Cálculo de mezcla"
+#Region "Mezcla de productos"
+
+    ' Un producto de la mezcla. El agua y la superficie son comunes a toda la mezcla.
+    Private Class ProductoMezcla
+        Public IdInsumo As Integer
+        Public Producto As String
+        Public IdTipoInsumo As Integer
+        Public Tipo As String
+        Public Forma As String
+        Public IdUnidad As Integer
+        Public Unidad As String
+        Public Dosis As Double
+    End Class
+
+    Private ReadOnly _mezcla As New List(Of ProductoMezcla)
 
     Private Function FormaDosis() As String
         Return If(cmbForma.SelectedValue, "L").ToString()
@@ -257,7 +272,7 @@ Public Class AplicacionProductos
         Return valor.ToString("#,##0.####", CultureInfo.CurrentCulture)
     End Function
 
-    ' Misma fórmula que SP_APLICACION_GRABAR.
+    ' Misma fórmula que SP_APLICACION_GRABAR_MEZCLA.
     Private Shared Function CalcularProductoTotal(ByVal forma As String, ByVal litros As Double, ByVal dosis As Double, ByVal superficieM2 As Double) As Double
         Select Case forma
             Case "C" : Return litros * dosis / 100
@@ -276,6 +291,31 @@ Public Class AplicacionProductos
         End Select
     End Function
 
+    Private Function MezclaUsaHectarea() As Boolean
+        Return _mezcla.Any(Function(p) p.Forma = "H")
+    End Function
+
+    ' Litros preparados, utilizados y superficie válidos para calcular totales.
+    Private Function DatosAguaOk() As Boolean
+        Dim litros = LeerNumero(txtLitrosPreparados.Text)
+        Return litros > 0 AndAlso (Not MezclaUsaHectarea() OrElse LeerNumero(txtSuperficie.Text) > 0)
+    End Function
+
+    Private Function TotalProducto(ByVal p As ProductoMezcla) As Double
+        Return CalcularProductoTotal(p.Forma, LeerNumero(txtLitrosPreparados.Text), p.Dosis, LeerNumero(txtSuperficie.Text))
+    End Function
+
+    Private Function UtilizadoProducto(ByVal p As ProductoMezcla) As Double
+        Dim litros = LeerNumero(txtLitrosPreparados.Text)
+        Return TotalProducto(p) * LeerNumero(txtLitrosUtilizados.Text) / litros
+    End Function
+
+    Private Function UtilizadosOk() As Boolean
+        Dim litros = LeerNumero(txtLitrosPreparados.Text)
+        Dim utilizados = LeerNumero(txtLitrosUtilizados.Text)
+        Return litros > 0 AndAlso utilizados > 0 AndAlso utilizados <= litros
+    End Function
+
     Private Sub Calcular()
         If _cargando Then Exit Sub
 
@@ -284,40 +324,88 @@ Public Class AplicacionProductos
 
         Dim forma = FormaDosis()
         Dim u = Unidad()
-        lblSuperficie.Visible = (forma = "H")
-        txtSuperficie.Visible = (forma = "H")
-        lblDosis.Text = If(forma = "T", "Total de producto (" & u & ")", "Dosis (" & u & SufijoDosis(forma) & ")")
+        Dim conHectarea = MezclaUsaHectarea() OrElse forma = "H"
+        lblSuperficie.Visible = conHectarea
+        txtSuperficie.Visible = conHectarea
+        lblDosis.Text = If(forma = "T", "Total (" & u & ")", "Dosis (" & u & SufijoDosis(forma) & ")")
 
         Dim litros = LeerNumero(txtLitrosPreparados.Text)
-        Dim dosis = LeerNumero(txtDosis.Text)
-        Dim superficie = LeerNumero(txtSuperficie.Text)
         Dim utilizados = LeerNumero(txtLitrosUtilizados.Text)
-        Dim ok = litros > 0 AndAlso dosis > 0 AndAlso (forma <> "H" OrElse superficie > 0)
-        Dim total = CalcularProductoTotal(forma, litros, dosis, superficie)
-
-        lblTotal.Text = If(ok, Fmt(total) & " " & u, "—")
-        lblEquiv.Text = If(ok, Fmt(total / litros) & " " & u & "/L", "—")
         lblSobrante.Text = If(litros > 0 AndAlso txtLitrosUtilizados.Text.Trim() <> "" AndAlso litros - utilizados >= 0, Fmt(litros - utilizados) & " L", "—")
-        lblUtilizado.Text = If(ok AndAlso utilizados > 0 AndAlso utilizados <= litros, Fmt(total * utilizados / litros) & " " & u, "—")
 
+        MostrarMezcla()
+    End Sub
+
+    Private Sub MostrarMezcla()
+        Dim aguaOk = DatosAguaOk()
+        Dim usoOk = aguaOk AndAlso UtilizadosOk()
+
+        gridProductos.Rows.Clear()
+        For Each p In _mezcla
+            gridProductos.Rows.Add(p.Producto, p.Tipo,
+                                   Fmt(p.Dosis) & " " & p.Unidad & SufijoDosis(p.Forma),
+                                   If(aguaOk, Fmt(TotalProducto(p)) & " " & p.Unidad, "—"),
+                                   If(usoOk, Fmt(UtilizadoProducto(p)) & " " & p.Unidad, "—"))
+        Next
         ActualizarResumen()
     End Sub
 
-    Private Sub Mezcla_Changed(sender As Object, e As EventArgs) Handles txtLitrosPreparados.TextChanged, txtDosis.TextChanged, txtSuperficie.TextChanged, txtLitrosUtilizados.TextChanged, chkTodaMezcla.CheckedChanged, cmbForma.SelectedIndexChanged, cmbUnidad.SelectedIndexChanged
+    Private Sub Mezcla_Changed(sender As Object, e As EventArgs) Handles txtLitrosPreparados.TextChanged, txtSuperficie.TextChanged, txtLitrosUtilizados.TextChanged, chkTodaMezcla.CheckedChanged, cmbForma.SelectedIndexChanged, cmbUnidad.SelectedIndexChanged
         Calcular()
     End Sub
 
-    Private Sub cmbProducto_TextChanged(sender As Object, e As EventArgs) Handles cmbProducto.TextChanged, cmbProducto.SelectedIndexChanged
-        If Not _cargando Then ActualizarResumen()
+    Private Sub btnAgregarProducto_Click(sender As Object, e As EventArgs) Handles btnAgregarProducto.Click
+        Dim errores As New List(Of String)
+        If cmbProducto.SelectedIndex < 0 OrElse cmbProducto.SelectedValue Is Nothing Then errores.Add("Selecciona el producto desde la lista.")
+        If cmbTipo.SelectedIndex < 0 Then errores.Add("Selecciona el tipo del producto.")
+        If cmbUnidad.SelectedIndex < 0 Then errores.Add("Selecciona la unidad del producto.")
+        If LeerNumero(txtDosis.Text) <= 0 Then errores.Add("Ingresa una dosis mayor que cero.")
+        If errores.Count = 0 AndAlso _mezcla.Any(Function(p) p.IdInsumo = CInt(cmbProducto.SelectedValue)) Then
+            errores.Add(cmbProducto.Text & " ya está en la mezcla. Quítalo para cambiar su dosis.")
+        End If
+        If errores.Count > 0 Then
+            MsgBox(String.Join(vbCrLf, errores), MsgBoxStyle.Exclamation, "Agregar producto")
+            Exit Sub
+        End If
+
+        _mezcla.Add(New ProductoMezcla With {
+            .IdInsumo = CInt(cmbProducto.SelectedValue),
+            .Producto = cmbProducto.Text.Trim(),
+            .IdTipoInsumo = CInt(cmbTipo.SelectedValue),
+            .Tipo = cmbTipo.Text,
+            .Forma = FormaDosis(),
+            .IdUnidad = CInt(cmbUnidad.SelectedValue),
+            .Unidad = Unidad(),
+            .Dosis = LeerNumero(txtDosis.Text)
+        })
+
+        ' Forma y unidad suelen repetirse en el siguiente producto; producto, tipo y dosis no.
+        cmbProducto.SelectedIndex = -1
+        cmbProducto.Text = ""
+        cmbTipo.SelectedIndex = -1
+        txtDosis.Clear()
+        Calcular()
+        cmbProducto.Focus()
     End Sub
+
+    Private Sub gridProductos_CellContentClick(sender As Object, e As DataGridViewCellEventArgs) Handles gridProductos.CellContentClick
+        If e.RowIndex < 0 OrElse e.ColumnIndex <> pQuitar.Index Then Exit Sub
+        _mezcla.RemoveAt(e.RowIndex)
+        Calcular()
+    End Sub
+
+    ' Un producto escrito pero sin agregar a la mezcla.
+    Private Function ProductoPendiente() As Boolean
+        Return cmbProducto.Text.Trim() <> "" OrElse txtDosis.Text.Trim() <> ""
+    End Function
 
     Private Sub ActualizarResumen()
         Dim elegidos = _lotes.Where(Function(l) _seleccion.Contains(l.IdPedidodet)).ToList()
         lblCantLotes.Text = elegidos.Count.ToString()
         lblBandejas.Text = elegidos.Sum(Function(l) l.Bandejas).ToString("#,##0")
         lblPlantas.Text = elegidos.Sum(Function(l) l.Plantas).ToString("#,##0")
-        lblResProducto.Text = If(cmbProducto.Text.Trim() = "", "Sin indicar", cmbProducto.Text.Trim())
-        lblResTotal.Text = lblTotal.Text
+        lblResProducto.Text = If(_mezcla.Count = 0, "Sin indicar", String.Join(" + ", _mezcla.Select(Function(p) p.Producto)))
+        lblResTotal.Text = _mezcla.Count.ToString()
         Dim utilizados = LeerNumero(txtLitrosUtilizados.Text)
         lblResLitros.Text = If(utilizados > 0, Fmt(utilizados) & " L", "—")
     End Sub
@@ -333,22 +421,15 @@ Public Class AplicacionProductos
 
     Private Function Validar() As List(Of String)
         Dim errores As New List(Of String)
-        Dim litros = LeerNumero(txtLitrosPreparados.Text)
-        Dim dosis = LeerNumero(txtDosis.Text)
-        Dim utilizados = LeerNumero(txtLitrosUtilizados.Text)
 
         If FechaAplicacion() > Now.AddMinutes(5) Then errores.Add("La fecha y hora no pueden ser futuras.")
         If cmbAplicador.SelectedIndex < 0 Then errores.Add("Selecciona el aplicador.")
-        If cmbTipo.SelectedIndex < 0 Then errores.Add("Selecciona el tipo de aplicación.")
-        If cmbProducto.SelectedIndex < 0 OrElse cmbProducto.SelectedValue Is Nothing Then errores.Add("Selecciona el producto desde la lista.")
-        If cmbUnidad.SelectedIndex < 0 Then errores.Add("Selecciona la unidad del producto.")
         If _seleccion.Count = 0 Then errores.Add("Selecciona al menos un lote.")
-        If litros <= 0 OrElse dosis <= 0 OrElse (FormaDosis() = "H" AndAlso LeerNumero(txtSuperficie.Text) <= 0) Then
-            errores.Add("Ingresa cantidades positivas para calcular la mezcla.")
-        End If
-        If utilizados <= 0 OrElse utilizados > litros Then
-            errores.Add("Los litros utilizados deben ser mayores que cero y no superar los litros preparados.")
-        End If
+        If _mezcla.Count = 0 Then errores.Add("Agrega al menos un producto a la mezcla con el botón ""+ Agregar"".")
+        If ProductoPendiente() Then errores.Add("Hay un producto escrito que no se ha agregado: presiona ""+ Agregar"" o borra sus datos.")
+        If LeerNumero(txtLitrosPreparados.Text) <= 0 Then errores.Add("Ingresa los litros preparados.")
+        If MezclaUsaHectarea() AndAlso LeerNumero(txtSuperficie.Text) <= 0 Then errores.Add("Ingresa la superficie tratada (hay productos con dosis por hectárea).")
+        If Not UtilizadosOk() Then errores.Add("Los litros utilizados deben ser mayores que cero y no superar los litros preparados.")
 
         Return errores
     End Function
@@ -364,22 +445,22 @@ Public Class AplicacionProductos
     End Sub
 
     Private Function TextoConfirmacion() As String
-        Dim forma = FormaDosis()
-        Dim u = Unidad()
         Dim litros = LeerNumero(txtLitrosPreparados.Text)
         Dim utilizados = LeerNumero(txtLitrosUtilizados.Text)
-        Dim total = CalcularProductoTotal(forma, litros, LeerNumero(txtDosis.Text), LeerNumero(txtSuperficie.Text))
         Dim elegidos = _lotes.Where(Function(l) _seleccion.Contains(l.IdPedidodet)).OrderBy(Function(l) l.IdPedidodet).ToList()
 
         Dim sb As New System.Text.StringBuilder()
-        sb.AppendLine(cmbProducto.Text & " · " & cmbTipo.Text)
         sb.AppendLine(FechaAplicacion().ToString("dd-MM-yyyy HH:mm") & " · " & cmbAplicador.Text)
         sb.AppendLine()
-        sb.AppendLine("Producto total: " & Fmt(total) & " " & u)
-        sb.AppendLine("Dosis ingresada: " & txtDosis.Text.Trim() & " " & u & SufijoDosis(forma) &
-                      If(forma = "H", " · Superficie: " & txtSuperficie.Text.Trim() & " m²", ""))
-        sb.AppendLine("Litros preparados: " & Fmt(litros) & " L · Litros utilizados: " & Fmt(utilizados) & " L · Sobrante: " & Fmt(litros - utilizados) & " L")
-        sb.AppendLine("Producto utilizado estimado: " & Fmt(total * utilizados / litros) & " " & u)
+        sb.AppendLine("Mezcla: " & Fmt(litros) & " L preparados · " & Fmt(utilizados) & " L utilizados · Sobrante: " & Fmt(litros - utilizados) & " L" &
+                      If(MezclaUsaHectarea(), " · Superficie: " & txtSuperficie.Text.Trim() & " m²", ""))
+        sb.AppendLine()
+        sb.AppendLine("Productos (" & _mezcla.Count & "):")
+        For Each p In _mezcla
+            sb.AppendLine("  • " & p.Producto & " (" & p.Tipo & "): " & Fmt(p.Dosis) & " " & p.Unidad & SufijoDosis(p.Forma) &
+                          " → total " & Fmt(TotalProducto(p)) & " " & p.Unidad &
+                          ", utilizado estimado " & Fmt(UtilizadoProducto(p)) & " " & p.Unidad)
+        Next
         sb.AppendLine()
         sb.AppendLine("Lotes: " & elegidos.Count & " · Bandejas: " & elegidos.Sum(Function(l) l.Bandejas).ToString("#,##0") &
                       " · Plantas: " & elegidos.Sum(Function(l) l.Plantas).ToString("#,##0"))
@@ -391,26 +472,26 @@ Public Class AplicacionProductos
 
     Private Function ConfirmarAplicacion(ByVal texto As String) As Boolean
         Using frm As New Form()
-            frm.Text = "Confirmar aplicación conjunta"
+            frm.Text = "Confirmar aplicación"
             frm.Font = Me.Font
             frm.FormBorderStyle = FormBorderStyle.FixedDialog
             frm.StartPosition = FormStartPosition.CenterParent
             frm.MinimizeBox = False
             frm.MaximizeBox = False
-            frm.ClientSize = New Size(640, 460)
+            frm.ClientSize = New Size(700, 460)
 
             Dim txt As New TextBox With {
                 .Multiline = True, .ReadOnly = True, .BackColor = Color.White,
                 .ScrollBars = ScrollBars.Vertical, .Text = texto,
-                .Location = New Point(12, 12), .Size = New Size(616, 390)
+                .Location = New Point(12, 12), .Size = New Size(676, 390)
             }
             Dim btnVolver As New Button With {
                 .Text = "Volver y corregir", .DialogResult = DialogResult.Cancel,
-                .Location = New Point(318, 414), .Size = New Size(150, 32)
+                .Location = New Point(378, 414), .Size = New Size(150, 32)
             }
             Dim btnGuardar As New Button With {
                 .Text = "Guardar aplicación", .DialogResult = DialogResult.OK,
-                .Location = New Point(478, 414), .Size = New Size(150, 32),
+                .Location = New Point(538, 414), .Size = New Size(150, 32),
                 .BackColor = btnRevisar.BackColor, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat
             }
             frm.Controls.AddRange(New Control() {txt, btnVolver, btnGuardar})
@@ -429,28 +510,38 @@ Public Class AplicacionProductos
             lotes.Rows.Add(id)
         Next
 
-        Dim forma = FormaDosis()
+        ' Mismo orden de columnas que dbo.TT_AplicacionProductos.
+        Dim productos As New DataTable()
+        productos.Columns.Add("Linea", GetType(Integer))
+        productos.Columns.Add("IdTipoInsumo", GetType(Integer))
+        productos.Columns.Add("IdInsumo", GetType(Integer))
+        productos.Columns.Add("FormaDosis", GetType(String))
+        productos.Columns.Add("IdUnidad", GetType(Integer))
+        productos.Columns.Add("Dosis", GetType(Decimal))
+        For i = 0 To _mezcla.Count - 1
+            Dim p = _mezcla(i)
+            productos.Rows.Add(i + 1, p.IdTipoInsumo, p.IdInsumo, p.Forma, p.IdUnidad, Math.Round(CDec(p.Dosis), 6))
+        Next
+
         Dim idAplicacion As Integer
 
         Try
             open()
             Using cmd As SqlCommand = connection.CreateCommand()
-                cmd.CommandText = "SP_APLICACION_GRABAR"
+                cmd.CommandText = "SP_APLICACION_GRABAR_MEZCLA"
                 cmd.CommandType = CommandType.StoredProcedure
                 cmd.Parameters.Add("@FechaAplicacion", SqlDbType.DateTime).Value = FechaAplicacion()
                 cmd.Parameters.Add("@IdAplicador", SqlDbType.Int).Value = cmbAplicador.SelectedValue
-                cmd.Parameters.Add("@IdTipoInsumo", SqlDbType.Int).Value = cmbTipo.SelectedValue
-                cmd.Parameters.Add("@IdInsumo", SqlDbType.Int).Value = cmbProducto.SelectedValue
                 cmd.Parameters.Add("@Motivo", SqlDbType.VarChar, 200).Value = txtMotivo.Text.Trim()
-                cmd.Parameters.Add("@FormaDosis", SqlDbType.Char, 1).Value = forma
-                cmd.Parameters.Add("@IdUnidad", SqlDbType.Int).Value = cmbUnidad.SelectedValue
-                AgregarDecimal(cmd, "@Dosis", 6, LeerNumero(txtDosis.Text))
                 AgregarDecimal(cmd, "@LitrosPreparados", 3, LeerNumero(txtLitrosPreparados.Text))
-                AgregarDecimal(cmd, "@SuperficieM2", 3, If(forma = "H", LeerNumero(txtSuperficie.Text), 0))
+                AgregarDecimal(cmd, "@SuperficieM2", 3, If(MezclaUsaHectarea(), LeerNumero(txtSuperficie.Text), 0))
                 AgregarDecimal(cmd, "@LitrosUtilizados", 3, LeerNumero(txtLitrosUtilizados.Text))
                 cmd.Parameters.Add("@UsoTotalMezcla", SqlDbType.Bit).Value = chkTodaMezcla.Checked
                 cmd.Parameters.Add("@Observaciones", SqlDbType.VarChar, 1000).Value = txtObservaciones.Text.Trim()
                 cmd.Parameters.Add("@IdUsuarioRegistro", SqlDbType.Int).Value = If(gIdVendedor > 0, CObj(gIdVendedor), DBNull.Value)
+                Dim pProductos = cmd.Parameters.Add("@Productos", SqlDbType.Structured)
+                pProductos.TypeName = "dbo.TT_AplicacionProductos"
+                pProductos.Value = productos
                 Dim pLotes = cmd.Parameters.Add("@Lotes", SqlDbType.Structured)
                 pLotes.TypeName = "dbo.TT_ListaLotes"
                 pLotes.Value = lotes
@@ -464,7 +555,8 @@ Public Class AplicacionProductos
             close_conexion()
         End Try
 
-        MsgBox("Aplicación N° " & idAplicacion & " guardada y vinculada a " & lotes.Rows.Count & " lotes.", MsgBoxStyle.Information, "Aplicación de Productos")
+        MsgBox("Aplicación N° " & idAplicacion & " guardada con " & productos.Rows.Count & If(productos.Rows.Count = 1, " producto", " productos") &
+               " y vinculada a " & lotes.Rows.Count & " lotes.", MsgBoxStyle.Information, "Aplicación de Productos")
         LimpiarFormulario()
         tabPrincipal.SelectedTab = tpHistorial
         BuscarHistorial()
@@ -477,11 +569,13 @@ Public Class AplicacionProductos
         p.Value = Math.Round(CDec(valor), escala)
     End Sub
 
-    ' Conserva fecha, aplicador y tipo, que suelen repetirse en la siguiente aplicación.
+    ' Conserva fecha y aplicador, que suelen repetirse en la siguiente aplicación.
     Private Sub LimpiarFormulario()
         _cargando = True
+        _mezcla.Clear()
         cmbProducto.SelectedIndex = -1
         cmbProducto.Text = ""
+        cmbTipo.SelectedIndex = -1
         txtMotivo.Clear()
         txtDosis.Clear()
         txtSuperficie.Clear()
@@ -504,6 +598,9 @@ Public Class AplicacionProductos
 
 #Region "Historial"
 
+    ' Productos de las aplicaciones del historial (segundo resultado de SP_APLICACION_HISTORIAL).
+    Private _historialProductos As DataTable
+
     Private Sub tabPrincipal_SelectedIndexChanged(sender As Object, e As EventArgs) Handles tabPrincipal.SelectedIndexChanged
         If tabPrincipal.SelectedTab Is tpHistorial AndAlso Not _historialCargado Then BuscarHistorial()
     End Sub
@@ -520,7 +617,7 @@ Public Class AplicacionProductos
     End Sub
 
     Private Sub BuscarHistorial()
-        Dim dt As New DataTable()
+        Dim ds As New DataSet()
         Try
             open()
             Using cmd As SqlCommand = connection.CreateCommand()
@@ -531,7 +628,7 @@ Public Class AplicacionProductos
                 cmd.Parameters.Add("@Texto", SqlDbType.VarChar, 100).Value = txtBuscarHist.Text.Trim()
                 cmd.Parameters.Add("@IncluirAnuladas", SqlDbType.Bit).Value = chkAnuladas.Checked
                 Using adapter As New SqlDataAdapter(cmd)
-                    adapter.Fill(dt)
+                    adapter.Fill(ds)
                 End Using
             End Using
         Catch ex As SqlException
@@ -541,14 +638,17 @@ Public Class AplicacionProductos
             close_conexion()
         End Try
 
+        Dim dt = ds.Tables(0)
+        _historialProductos = If(ds.Tables.Count > 1, ds.Tables(1), Nothing)
+
         dt.Columns.Add("TotalTexto", GetType(String))
         dt.Columns.Add("UtilizadoTexto", GetType(String))
         dt.Columns.Add("LitrosTexto", GetType(String))
         dt.Columns.Add("EstadoTexto", GetType(String))
         For Each fila As DataRow In dt.Rows
-            Dim u = NombreUnidad(fila("Unidad").ToString())
-            fila("TotalTexto") = Fmt(Convert.ToDouble(fila("ProductoTotal"))) & " " & u
-            fila("UtilizadoTexto") = Fmt(Convert.ToDouble(fila("ProductoUtilizado"))) & " " & u
+            Dim prods = ProductosDe(fila)
+            fila("TotalTexto") = String.Join(" + ", prods.Select(Function(p) Fmt(Convert.ToDouble(p("ProductoTotal"))) & " " & NombreUnidad(p("Unidad").ToString())))
+            fila("UtilizadoTexto") = String.Join(" + ", prods.Select(Function(p) Fmt(Convert.ToDouble(p("ProductoUtilizado"))) & " " & NombreUnidad(p("Unidad").ToString())))
             fila("LitrosTexto") = Fmt(Convert.ToDouble(fila("LitrosUtilizados"))) & " / " & Fmt(Convert.ToDouble(fila("LitrosPreparados"))) & " L"
             fila("EstadoTexto") = If(Convert.ToBoolean(fila("Anulada")), "ANULADA", "Vigente")
         Next
@@ -558,6 +658,12 @@ Public Class AplicacionProductos
         gridHistorial.DataSource = _historial
         If gridHistorial.Rows.Count = 0 Then txtDetalle.Text = "No hay aplicaciones registradas con estos criterios."
     End Sub
+
+    Private Function ProductosDe(ByVal aplicacion As DataRow) As List(Of DataRow)
+        If _historialProductos Is Nothing Then Return New List(Of DataRow)
+        Dim id = Convert.ToInt32(aplicacion("IdAplicacion"))
+        Return _historialProductos.AsEnumerable().Where(Function(p) Convert.ToInt32(p("IdAplicacion")) = id).ToList()
+    End Function
 
     Private Function FilaHistorialActual() As DataRow
         If gridHistorial.CurrentRow Is Nothing Then Return Nothing
@@ -570,19 +676,21 @@ Public Class AplicacionProductos
         If fila IsNot Nothing Then txtDetalle.Text = DetalleAplicacion(fila)
     End Sub
 
-    Private Shared Function DetalleAplicacion(ByVal r As DataRow) As String
-        Dim u = NombreUnidad(r("Unidad").ToString())
-        Dim forma = r("FormaDosis").ToString()
+    Private Function DetalleAplicacion(ByVal r As DataRow) As String
         Dim sb As New System.Text.StringBuilder()
 
         If Convert.ToBoolean(r("Anulada")) Then sb.AppendLine("*** APLICACIÓN ANULADA ***")
-        sb.AppendLine("Aplicación N° " & r("IdAplicacion").ToString() & " · " & r("Producto").ToString() & " · " & r("Tipo").ToString())
-        sb.AppendLine(Convert.ToDateTime(r("FechaAplicacion")).ToString("dd-MM-yyyy HH:mm") & " · " & r("Aplicador").ToString())
-        sb.AppendLine("Producto total: " & Fmt(Convert.ToDouble(r("ProductoTotal"))) & " " & u &
-                      " · Dosis ingresada: " & Fmt(Convert.ToDouble(r("Dosis"))) & " " & u & SufijoDosis(forma) &
-                      If(forma = "H" AndAlso Not IsDBNull(r("SuperficieM2")), " · Superficie: " & Fmt(Convert.ToDouble(r("SuperficieM2"))) & " m²", ""))
-        sb.AppendLine("Litros preparados: " & Fmt(Convert.ToDouble(r("LitrosPreparados"))) & " L · Litros utilizados: " & Fmt(Convert.ToDouble(r("LitrosUtilizados"))) &
-                      " L · Sobrante: " & Fmt(Convert.ToDouble(r("LitrosSobrantes"))) & " L · Producto utilizado estimado: " & Fmt(Convert.ToDouble(r("ProductoUtilizado"))) & " " & u)
+        sb.AppendLine("Aplicación N° " & r("IdAplicacion").ToString() & " · " & Convert.ToDateTime(r("FechaAplicacion")).ToString("dd-MM-yyyy HH:mm") & " · " & r("Aplicador").ToString())
+        sb.AppendLine("Mezcla: " & Fmt(Convert.ToDouble(r("LitrosPreparados"))) & " L preparados · " & Fmt(Convert.ToDouble(r("LitrosUtilizados"))) &
+                      " L utilizados · Sobrante: " & Fmt(Convert.ToDouble(r("LitrosSobrantes"))) & " L" &
+                      If(Not IsDBNull(r("SuperficieM2")), " · Superficie: " & Fmt(Convert.ToDouble(r("SuperficieM2"))) & " m²", ""))
+        For Each p In ProductosDe(r)
+            Dim u = NombreUnidad(p("Unidad").ToString())
+            sb.AppendLine("  • " & p("Producto").ToString() & " (" & p("Tipo").ToString() & "): " &
+                          Fmt(Convert.ToDouble(p("Dosis"))) & " " & u & SufijoDosis(p("FormaDosis").ToString()) &
+                          " → total " & Fmt(Convert.ToDouble(p("ProductoTotal"))) & " " & u &
+                          ", utilizado estimado " & Fmt(Convert.ToDouble(p("ProductoUtilizado"))) & " " & u)
+        Next
         sb.AppendLine("Lotes: " & r("CantLotes").ToString() & " · Bandejas: " & Convert.ToInt32(r("Bandejas")).ToString("#,##0") & " · Plantas: " & Convert.ToInt32(r("Plantas")).ToString("#,##0"))
         sb.AppendLine("N° de lotes: " & r("Lotes").ToString())
         If r("Motivo").ToString() <> "" Then sb.AppendLine("Motivo: " & r("Motivo").ToString())
@@ -625,6 +733,17 @@ Public Class AplicacionProductos
         BuscarHistorial()
     End Sub
 
+    Private Shared Sub Encabezados(ByVal ws As IXLWorksheet, ByVal titulos As String())
+        For c = 0 To titulos.Length - 1
+            ws.Cell(1, c + 1).Value = titulos(c)
+        Next
+        With ws.Range(1, 1, 1, titulos.Length).Style
+            .Font.Bold = True
+            .Fill.BackgroundColor = XLColor.LightGray
+            .Border.OutsideBorder = XLBorderStyleValues.Thin
+        End With
+    End Sub
+
     Private Sub btnExportar_Click(sender As Object, e As EventArgs) Handles btnExportar.Click
         If _historial Is Nothing OrElse _historial.Rows.Count = 0 Then
             MsgBox("No hay aplicaciones para exportar con los filtros actuales.", MsgBoxStyle.Exclamation, "Exportar")
@@ -636,21 +755,12 @@ Public Class AplicacionProductos
             sfd.FileName = "Aplicaciones_Viveros_DyD_" & DateTime.Now.ToString("yyyyMMdd_HHmm")
             If sfd.ShowDialog() <> DialogResult.OK Then Exit Sub
 
-            Dim encabezados = {"N° aplicación", "Fecha", "Hora", "Producto", "Tipo", "Aplicador", "Forma de ingreso", "Dosis", "Unidad",
-                               "Superficie (m²)", "Litros preparados", "Litros utilizados", "Litros sobrantes", "Producto total",
-                               "Producto utilizado", "Cant. lotes", "Bandejas", "Plantas", "N° de lotes", "Motivo", "Observaciones", "Estado"}
-
             Using wb As New XLWorkbook()
+                ' Hoja 1: una fila por aplicación.
                 Dim ws = wb.Worksheets.Add("Aplicaciones")
-                For c = 0 To encabezados.Length - 1
-                    ws.Cell(1, c + 1).Value = encabezados(c)
-                Next
-                With ws.Range(1, 1, 1, encabezados.Length).Style
-                    .Font.Bold = True
-                    .Fill.BackgroundColor = XLColor.LightGray
-                    .Border.OutsideBorder = XLBorderStyleValues.Thin
-                End With
-
+                Encabezados(ws, {"N° aplicación", "Fecha", "Hora", "Productos", "Cant. productos", "Tipo", "Aplicador",
+                                 "Superficie (m²)", "Litros preparados", "Litros utilizados", "Litros sobrantes",
+                                 "Cant. lotes", "Bandejas", "Plantas", "N° de lotes", "Motivo", "Observaciones", "Estado"})
                 Dim fila = 2
                 For Each r As DataRow In _historial.Rows
                     Dim fecha = Convert.ToDateTime(r("FechaAplicacion"))
@@ -659,28 +769,47 @@ Public Class AplicacionProductos
                     ws.Cell(fila, 2).Style.DateFormat.Format = "dd-MM-yyyy"
                     ws.Cell(fila, 3).Value = fecha.ToString("HH:mm")
                     ws.Cell(fila, 4).Value = r("Producto").ToString()
-                    ws.Cell(fila, 5).Value = r("Tipo").ToString()
-                    ws.Cell(fila, 6).Value = r("Aplicador").ToString()
-                    ws.Cell(fila, 7).Value = DescripcionForma(r("FormaDosis").ToString())
-                    ws.Cell(fila, 8).Value = Convert.ToDouble(r("Dosis"))
-                    ws.Cell(fila, 9).Value = NombreUnidad(r("Unidad").ToString())
-                    If Not IsDBNull(r("SuperficieM2")) Then ws.Cell(fila, 10).Value = Convert.ToDouble(r("SuperficieM2"))
-                    ws.Cell(fila, 11).Value = Convert.ToDouble(r("LitrosPreparados"))
-                    ws.Cell(fila, 12).Value = Convert.ToDouble(r("LitrosUtilizados"))
-                    ws.Cell(fila, 13).Value = Convert.ToDouble(r("LitrosSobrantes"))
-                    ws.Cell(fila, 14).Value = Convert.ToDouble(r("ProductoTotal"))
-                    ws.Cell(fila, 15).Value = Convert.ToDouble(r("ProductoUtilizado"))
-                    ws.Cell(fila, 16).Value = Convert.ToInt32(r("CantLotes"))
-                    ws.Cell(fila, 17).Value = Convert.ToInt32(r("Bandejas"))
-                    ws.Cell(fila, 18).Value = Convert.ToInt32(r("Plantas"))
-                    ws.Cell(fila, 19).Value = r("Lotes").ToString()
-                    ws.Cell(fila, 20).Value = r("Motivo").ToString()
-                    ws.Cell(fila, 21).Value = r("Observaciones").ToString()
-                    ws.Cell(fila, 22).Value = r("EstadoTexto").ToString()
+                    ws.Cell(fila, 5).Value = Convert.ToInt32(r("CantProductos"))
+                    ws.Cell(fila, 6).Value = r("Tipo").ToString()
+                    ws.Cell(fila, 7).Value = r("Aplicador").ToString()
+                    If Not IsDBNull(r("SuperficieM2")) Then ws.Cell(fila, 8).Value = Convert.ToDouble(r("SuperficieM2"))
+                    ws.Cell(fila, 9).Value = Convert.ToDouble(r("LitrosPreparados"))
+                    ws.Cell(fila, 10).Value = Convert.ToDouble(r("LitrosUtilizados"))
+                    ws.Cell(fila, 11).Value = Convert.ToDouble(r("LitrosSobrantes"))
+                    ws.Cell(fila, 12).Value = Convert.ToInt32(r("CantLotes"))
+                    ws.Cell(fila, 13).Value = Convert.ToInt32(r("Bandejas"))
+                    ws.Cell(fila, 14).Value = Convert.ToInt32(r("Plantas"))
+                    ws.Cell(fila, 15).Value = r("Lotes").ToString()
+                    ws.Cell(fila, 16).Value = r("Motivo").ToString()
+                    ws.Cell(fila, 17).Value = r("Observaciones").ToString()
+                    ws.Cell(fila, 18).Value = r("EstadoTexto").ToString()
                     fila += 1
                 Next
-
                 ws.Columns().AdjustToContents()
+
+                ' Hoja 2: una fila por producto de cada aplicación.
+                Dim wp = wb.Worksheets.Add("Productos")
+                Encabezados(wp, {"N° aplicación", "Fecha", "Producto", "Tipo", "Forma de ingreso", "Dosis", "Unidad",
+                                 "Producto total", "Producto utilizado", "Estado"})
+                fila = 2
+                For Each r As DataRow In _historial.Rows
+                    For Each p In ProductosDe(r)
+                        wp.Cell(fila, 1).Value = Convert.ToInt32(r("IdAplicacion"))
+                        wp.Cell(fila, 2).Value = Convert.ToDateTime(r("FechaAplicacion")).Date
+                        wp.Cell(fila, 2).Style.DateFormat.Format = "dd-MM-yyyy"
+                        wp.Cell(fila, 3).Value = p("Producto").ToString()
+                        wp.Cell(fila, 4).Value = p("Tipo").ToString()
+                        wp.Cell(fila, 5).Value = DescripcionForma(p("FormaDosis").ToString())
+                        wp.Cell(fila, 6).Value = Convert.ToDouble(p("Dosis"))
+                        wp.Cell(fila, 7).Value = NombreUnidad(p("Unidad").ToString())
+                        wp.Cell(fila, 8).Value = Convert.ToDouble(p("ProductoTotal"))
+                        wp.Cell(fila, 9).Value = Convert.ToDouble(p("ProductoUtilizado"))
+                        wp.Cell(fila, 10).Value = r("EstadoTexto").ToString()
+                        fila += 1
+                    Next
+                Next
+                wp.Columns().AdjustToContents()
+
                 Try
                     wb.SaveAs(sfd.FileName)
                 Catch ex As IO.IOException

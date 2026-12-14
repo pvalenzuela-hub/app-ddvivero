@@ -128,6 +128,7 @@ Public Class Cambio_Estado
     Private Sub Recupera_aplicaciones_lote()
         DataAplicaciones.Rows.Clear()
         tpAplicaciones.Text = "Aplicaciones de productos"
+        Dim aplicaciones As New HashSet(Of Integer)
 
         Try
             open()
@@ -138,6 +139,7 @@ Public Class Cambio_Estado
 
                 Using dr As SqlDataReader = cmd.ExecuteReader()
                     While dr.Read()
+                        aplicaciones.Add(Convert.ToInt32(dr("IdAplicacion")))
                         Dim dosis = Convert.ToDouble(dr("Dosis")).ToString("#,##0.####") & " " &
                                     AplicacionProductos.NombreUnidad(dr("Unidad").ToString()) &
                                     AplicacionProductos.SufijoDosis(dr("FormaDosis").ToString())
@@ -147,7 +149,8 @@ Public Class Cambio_Estado
                     End While
                 End Using
             End Using
-            tpAplicaciones.Text = "Aplicaciones de productos (" & DataAplicaciones.Rows.Count & ")"
+            ' Una fila por producto: una mezcla de varios productos cuenta como una sola aplicación.
+            tpAplicaciones.Text = "Aplicaciones de productos (" & aplicaciones.Count & ")"
         Catch ex As SqlException
             tpAplicaciones.Text = "Aplicaciones de productos (no disponible)"
         Finally
