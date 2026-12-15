@@ -5852,6 +5852,8 @@ Partial Public Class DataSetReporteInventario
         
         Private columnFechaRetiroReal As Global.System.Data.DataColumn
         
+        Private columnPlantas_Entregadas As Global.System.Data.DataColumn
+        
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")>  _
         Public Sub New()
@@ -6168,6 +6170,14 @@ Partial Public Class DataSetReporteInventario
         End Property
         
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")>  _
+        Public ReadOnly Property Plantas_EntregadasColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnPlantas_Entregadas
+            End Get
+        End Property
+        
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0"),  _
          Global.System.ComponentModel.Browsable(false)>  _
         Public ReadOnly Property Count() As Integer
@@ -6238,9 +6248,10 @@ Partial Public Class DataSetReporteInventario
                     ByVal Preventa As String,  _
                     ByVal PrecioVentaIVA As Decimal,  _
                     ByVal LotePadre As Integer,  _
-                    ByVal FechaRetiroReal As String) As SP_CONSULTA_LOTE_x_SEMBRARRow
+                    ByVal FechaRetiroReal As String,  _
+                    ByVal Plantas_Entregadas As Integer) As SP_CONSULTA_LOTE_x_SEMBRARRow
             Dim rowSP_CONSULTA_LOTE_x_SEMBRARRow As SP_CONSULTA_LOTE_x_SEMBRARRow = CType(Me.NewRow,SP_CONSULTA_LOTE_x_SEMBRARRow)
-            Dim columnValuesArray() As Object = New Object() {Nothing, IdPedido, Cliente, Descrip, Descripcion, Fecha_Pedido, CANTIDAD, Tipo, Bandejas, Conteo_Siembra, Fecha_Conteo_Siembra, Comentario, FechaSiembra, FechaEntrega, Aporta_Semilla, Estado_Lote, DiasFaltantesEntrega, DiasPendientesSiembra, RequiereGestion, Saldo_Plantas, Saldo_Bandeja, Ubicacion, Num_Nave, FechaAutorizacionCliente, EsAprobPedido, EsAprobSiembra, EsAprobConteo, EsAprobAjuste, FechaRetiroCliente, Retiro, ComentarioRetiro, Preventa, PrecioVentaIVA, LotePadre, FechaRetiroReal}
+            Dim columnValuesArray() As Object = New Object() {Nothing, IdPedido, Cliente, Descrip, Descripcion, Fecha_Pedido, CANTIDAD, Tipo, Bandejas, Conteo_Siembra, Fecha_Conteo_Siembra, Comentario, FechaSiembra, FechaEntrega, Aporta_Semilla, Estado_Lote, DiasFaltantesEntrega, DiasPendientesSiembra, RequiereGestion, Saldo_Plantas, Saldo_Bandeja, Ubicacion, Num_Nave, FechaAutorizacionCliente, EsAprobPedido, EsAprobSiembra, EsAprobConteo, EsAprobAjuste, FechaRetiroCliente, Retiro, ComentarioRetiro, Preventa, PrecioVentaIVA, LotePadre, FechaRetiroReal, Plantas_Entregadas}
             rowSP_CONSULTA_LOTE_x_SEMBRARRow.ItemArray = columnValuesArray
             Me.Rows.Add(rowSP_CONSULTA_LOTE_x_SEMBRARRow)
             Return rowSP_CONSULTA_LOTE_x_SEMBRARRow
@@ -6304,6 +6315,7 @@ Partial Public Class DataSetReporteInventario
             Me.columnPrecioVentaIVA = MyBase.Columns("PrecioVentaIVA")
             Me.columnLotePadre = MyBase.Columns("LotePadre")
             Me.columnFechaRetiroReal = MyBase.Columns("FechaRetiroReal")
+            Me.columnPlantas_Entregadas = MyBase.Columns("Plantas_Entregadas")
         End Sub
         
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
@@ -6379,6 +6391,8 @@ Partial Public Class DataSetReporteInventario
             MyBase.Columns.Add(Me.columnLotePadre)
             Me.columnFechaRetiroReal = New Global.System.Data.DataColumn("FechaRetiroReal", GetType(String), Nothing, Global.System.Data.MappingType.Element)
             MyBase.Columns.Add(Me.columnFechaRetiroReal)
+            Me.columnPlantas_Entregadas = New Global.System.Data.DataColumn("Plantas_Entregadas", GetType(Integer), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnPlantas_Entregadas)
             Me.Constraints.Add(New Global.System.Data.UniqueConstraint("Constraint1", New Global.System.Data.DataColumn() {Me.columnIdPedidodet}, true))
             Me.columnIdPedidodet.AutoIncrement = true
             Me.columnIdPedidodet.AutoIncrementSeed = -1
@@ -6434,6 +6448,7 @@ Partial Public Class DataSetReporteInventario
             Me.columnPrecioVentaIVA.ReadOnly = true
             Me.columnFechaRetiroReal.ReadOnly = true
             Me.columnFechaRetiroReal.MaxLength = 4000
+            Me.columnPlantas_Entregadas.ReadOnly = true
         End Sub
         
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
@@ -11723,6 +11738,22 @@ Partial Public Class DataSetReporteInventario
         
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")>  _
+        Public Property Plantas_Entregadas() As Integer
+            Get
+                Try 
+                    Return CType(Me(Me.tableSP_CONSULTA_LOTE_x_SEMBRAR.Plantas_EntregadasColumn),Integer)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("El valor de la columna 'Plantas_Entregadas' de la tabla 'SP_CONSULTA_LOTE_x_SEMB"& _ 
+                            "RAR' es DBNull.", e)
+                End Try
+            End Get
+            Set
+                Me(Me.tableSP_CONSULTA_LOTE_x_SEMBRAR.Plantas_EntregadasColumn) = value
+            End Set
+        End Property
+        
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")>  _
         Public Function IsIdPedidoNull() As Boolean
             Return Me.IsNull(Me.tableSP_CONSULTA_LOTE_x_SEMBRAR.IdPedidoColumn)
         End Function
@@ -12125,8 +12156,20 @@ Partial Public Class DataSetReporteInventario
         
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")>  _
+        Public Function IsPlantas_EntregadasNull() As Boolean
+            Return Me.IsNull(Me.tableSP_CONSULTA_LOTE_x_SEMBRAR.Plantas_EntregadasColumn)
+        End Function
+        
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")>  _
         Public Sub SetFechaRetiroRealNull()
             Me(Me.tableSP_CONSULTA_LOTE_x_SEMBRAR.FechaRetiroRealColumn) = Global.System.Convert.DBNull
+        End Sub
+        
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")>  _
+        Public Sub SetPlantas_EntregadasNull()
+            Me(Me.tableSP_CONSULTA_LOTE_x_SEMBRAR.Plantas_EntregadasColumn) = Global.System.Convert.DBNull
         End Sub
     End Class
     
@@ -15047,6 +15090,7 @@ Namespace DataSetReporteInventarioTableAdapters
             tableMapping.ColumnMappings.Add("PrecioVentaIVA", "PrecioVentaIVA")
             tableMapping.ColumnMappings.Add("LotePadre", "LotePadre")
             tableMapping.ColumnMappings.Add("FechaRetiroReal", "FechaRetiroReal")
+            tableMapping.ColumnMappings.Add("Plantas_Entregadas", "Plantas_Entregadas")
             Me._adapter.TableMappings.Add(tableMapping)
         End Sub
         

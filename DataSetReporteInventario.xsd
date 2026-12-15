@@ -433,6 +433,7 @@
               <Mapping SourceColumn="PrecioVentaIVA" DataSetColumn="PrecioVentaIVA" />
               <Mapping SourceColumn="LotePadre" DataSetColumn="LotePadre" />
               <Mapping SourceColumn="FechaRetiroReal" DataSetColumn="FechaRetiroReal" />
+              <Mapping SourceColumn="Plantas_Entregadas" DataSetColumn="Plantas_Entregadas" />
             </Mappings>
             <Sources />
           </TableAdapter>
@@ -1330,6 +1331,7 @@
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
+              <xs:element name="Plantas_Entregadas" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInRow="Plantas_Entregadas" msprop:Generator_ColumnPropNameInTable="Plantas_EntregadasColumn" msprop:Generator_ColumnVarNameInTable="columnPlantas_Entregadas" msprop:Generator_UserColumnName="Plantas_Entregadas" type="xs:int" minOccurs="0" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
