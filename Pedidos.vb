@@ -469,6 +469,7 @@ Public Class Pedidos
         txt_CantBandejas.Clear()
         txt_Cantidad.Clear()
         txt_Comentarios.Clear()
+        txtEstadoclienteId.Clear()
         txt_IDCliente.Clear()
         txt_LUGAR_ENTREGA.Clear()
         txt_Ndias_Fabricacion.Clear()
@@ -658,6 +659,8 @@ Public Class Pedidos
         End If
         datatbl.Close()
         close_conexion()
+        'Evita arrastrar el estado bloqueado del cliente consultado antes
+        txtEstadoclienteId.Clear()
         'Recupera deuda cliente
         txt_IDCliente.Text = IdCliente
         Calcula_Totales()
