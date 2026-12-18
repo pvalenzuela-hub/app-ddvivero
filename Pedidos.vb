@@ -531,7 +531,9 @@ Public Class Pedidos
         datatbl.Close()
         close_conexion()
     End Sub
-    Public Sub Recupera_Pedido(ByVal IDPedido As Integer)
+    ' ValidaBloqueo: True cuando el usuario abre un pedido existente (ListaPedidos).
+    ' Al refrescar el pedido después de grabar o de registrar un abono no se vuelve a pedir la clave.
+    Public Sub Recupera_Pedido(ByVal IDPedido As Integer, Optional ByVal ValidaBloqueo As Boolean = False)
         Dim i As Integer
         Dim IdCliente As Integer
         sSsql = "SP_CONSULTA_PEDIDO " & Str(IDPedido)
@@ -664,6 +666,50 @@ Public Class Pedidos
         'Recupera deuda cliente
         txt_IDCliente.Text = IdCliente
         Calcula_Totales()
+
+        If ValidaBloqueo AndAlso EsClienteBloqueado(IdCliente) Then
+            AutorizaPedidoClienteBloqueado()
+        End If
+    End Sub
+
+    ' Lee el estado actual del cliente en la base (2 = bloqueado).
+    Private Function EsClienteBloqueado(ByVal IdCliente As Integer) As Boolean
+        If IdCliente <= 0 Then Return False
+        open()
+        Try
+            Using cmd As SqlCommand = connection.CreateCommand()
+                cmd.CommandText = "SELECT EstadoclienteId FROM CLIENTE WHERE IdCliente = @IdCliente"
+                cmd.Parameters.Add("@IdCliente", SqlDbType.Int).Value = IdCliente
+                Dim estado = cmd.ExecuteScalar()
+                Return estado IsNot Nothing AndAlso Not IsDBNull(estado) AndAlso Convert.ToInt32(estado) = 2
+            End Using
+        Finally
+            close_conexion()
+        End Try
+    End Function
+
+    ' Pide la misma clave que al elegir un cliente bloqueado para un pedido nuevo.
+    ' Si la clave no es válida, ClienteBloqueado limpia los datos del cliente y muestra su aviso;
+    ' en ese caso el pedido no queda abierto.
+    Private Sub AutorizaPedidoClienteBloqueado()
+        gQuienLlama = 2
+        ClienteBloqueado.ShowDialog(Me)
+        ClienteBloqueado.Dispose()   'la próxima vez abre vacía, sin la clave anterior
+
+        If Val(txt_IDCliente.Text) = 0 Then
+            LimpiaCampos()
+            Deshabilita_Campos()
+            gPEDIDO = 0
+            txtEstadoPedido.Clear()
+            btnsave.Enabled = False
+            btnAgregaLote.Enabled = False
+            btnEliminaLote.Enabled = False
+            btnExcepcion.Enabled = False
+            btn_CrearLoteHijo.Enabled = False
+            btnAbono.Enabled = False
+            btnPrintCustomer.Enabled = False
+            btnPrintInternal.Enabled = False
+        End If
     End Sub
 
     Private Sub NotaInterna()

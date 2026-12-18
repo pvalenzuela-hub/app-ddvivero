@@ -118,7 +118,7 @@ Public Class ListaPedidos
         Dim i As Integer = GrillaPedidos.CurrentRow.Index
         Dim idPedido As Integer = GrillaPedidos.Rows(i).Cells(0).Value
         Pedidos.txtIdPedido.Text = idPedido
-        Pedidos.Recupera_Pedido(idPedido)
+        Pedidos.Recupera_Pedido(idPedido, True)
         Me.Close()
     End Sub
 
