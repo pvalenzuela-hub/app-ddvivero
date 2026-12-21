@@ -33,6 +33,7 @@ Partial Class Cambio_Estado
         Me.TSM_Modificar = New System.Windows.Forms.ToolStripMenuItem()
         Me.TSM_Actualizadatos = New System.Windows.Forms.ToolStripMenuItem()
         Me.TSM_ModificaPrecioLote = New System.Windows.Forms.ToolStripMenuItem()
+        Me.TSM_ModificaCantidad = New System.Windows.Forms.ToolStripMenuItem()
         Me.TSM_ModificaFechaSiembra = New System.Windows.Forms.ToolStripMenuItem()
         Me.TSM_ModificaEstadoLote = New System.Windows.Forms.ToolStripMenuItem()
         Me.TSM_ModificaSaldoPlantas = New System.Windows.Forms.ToolStripMenuItem()
@@ -227,7 +228,7 @@ Partial Class Cambio_Estado
         '
         'ArchivoToolStripMenuItem
         '
-        Me.ArchivoToolStripMenuItem.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.ToolStripSeparator1, Me.TSM_Modificar, Me.TSM_ModificaPrecioLote, Me.TSM_ModificaFechaSiembra, Me.TSM_ModificaEstadoLote, Me.TSM_ModificaSaldoPlantas, Me.TSM_ModificaSaldoBandejas, Me.TSM_AgregaComentario, Me.TSM_FechaautretiroCliente, Me.ToolStripSeparator2, Me.SalirToolStripMenuItem1})
+        Me.ArchivoToolStripMenuItem.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.ToolStripSeparator1, Me.TSM_Modificar, Me.TSM_ModificaPrecioLote, Me.TSM_ModificaCantidad, Me.TSM_ModificaFechaSiembra, Me.TSM_ModificaEstadoLote, Me.TSM_ModificaSaldoPlantas, Me.TSM_ModificaSaldoBandejas, Me.TSM_AgregaComentario, Me.TSM_FechaautretiroCliente, Me.ToolStripSeparator2, Me.SalirToolStripMenuItem1})
         Me.ArchivoToolStripMenuItem.Name = "ArchivoToolStripMenuItem"
         Me.ArchivoToolStripMenuItem.Size = New System.Drawing.Size(45, 20)
         Me.ArchivoToolStripMenuItem.Text = "LOTE"
@@ -257,6 +258,13 @@ Partial Class Cambio_Estado
         Me.TSM_ModificaPrecioLote.Name = "TSM_ModificaPrecioLote"
         Me.TSM_ModificaPrecioLote.Size = New System.Drawing.Size(249, 22)
         Me.TSM_ModificaPrecioLote.Text = "Modifica Precio Lote"
+        '
+        'TSM_ModificaCantidad
+        '
+        Me.TSM_ModificaCantidad.Enabled = False
+        Me.TSM_ModificaCantidad.Name = "TSM_ModificaCantidad"
+        Me.TSM_ModificaCantidad.Size = New System.Drawing.Size(249, 22)
+        Me.TSM_ModificaCantidad.Text = "Modifica Cantidad Plantas"
         '
         'TSM_ModificaFechaSiembra
         '
@@ -2197,6 +2205,7 @@ Partial Class Cambio_Estado
     Public WithEvents txtFechaAutorizacionCliente As MaskedTextBox
     Friend WithEvents Label46 As Label
     Friend WithEvents TSM_ModificaPrecioLote As ToolStripMenuItem
+    Friend WithEvents TSM_ModificaCantidad As ToolStripMenuItem
     Friend WithEvents txtNdiasFab As TextBox
     Friend WithEvents Label47 As Label
     Friend WithEvents TSM_ModificaFechaSiembra As ToolStripMenuItem

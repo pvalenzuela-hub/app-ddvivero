@@ -309,8 +309,10 @@ Public Class Cambio_Estado
 
             If GEstado_Actual = 0 AndAlso gIdPerfil = 1 Then
                 TSM_ModificaFechaSiembra.Enabled = True
+                TSM_ModificaCantidad.Enabled = True
             Else
                 TSM_ModificaFechaSiembra.Enabled = False
+                TSM_ModificaCantidad.Enabled = False
             End If
 
             If GEstado_Actual < 8 AndAlso gIdPerfil = 1 Then
@@ -526,9 +528,24 @@ Public Class Cambio_Estado
             ActualizaPrecioLote.txtPrecioActualNeto.Text = txt_Precio.Text
             ActualizaPrecioLote.txtLote.Text = txt_NumLote.Text
             ActualizaPrecioLote.ShowDialog(Me)
+            EjecutaConsultaLote()
         Else
             MsgBox("Estado del Lote no permite Modificar Precio Unitario!", MsgBoxStyle.Critical, "Actuasliza Precio de Venta")
         End If
+    End Sub
+
+    Private Sub TSM_ModificaCantidad_Click(sender As Object, e As EventArgs) Handles TSM_ModificaCantidad.Click
+        If GEstado_Actual <> 0 OrElse gIdPerfil <> 1 Then
+            MsgBox("Solo se permite modificar la cantidad para Lotes en Estado=PEDIDO!", MsgBoxStyle.Exclamation, "Modifica Cantidad Plantas")
+            Exit Sub
+        End If
+        Using ventana As New ModificaCantidadPlantas()
+            ventana.CargarDatos(CInt(Val(txt_NumLote.Text)), CInt(pCantidadPedido), CInt(Val(txt_CantidadCeldas.Text)),
+                                Date.ParseExact(txt_FechaInicioLote.Text, "dd/MM/yyyy", Globalization.CultureInfo.InvariantCulture))
+            If ventana.ShowDialog(Me) = DialogResult.OK Then
+                EjecutaConsultaLote()
+            End If
+        End Using
     End Sub
 
     Private Sub ToolStripMenuItem2_Click_2(sender As Object, e As EventArgs) Handles TSM_ModificaFechaSiembra.Click
